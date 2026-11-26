@@ -1,0 +1,80 @@
+name: Publish evaluation dataset to Hugging Face
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - data/cases.jsonl
+      - data/corpus.json
+      - DATA-LICENSE
+      - huggingface/README.md
+      - .github/workflows/publish-huggingface.yml
+
+concurrency:
+  group: hf-dataset-publication
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.HF_TRUSTED_PUBLISHING_ENABLED == 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run existing toolkit tests
+        run: node --test test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate and prepare public dataset only
+        run: |
+          python - <<'PY'
+          import json, pathlib, shutil
+          src = pathlib.Path('data/cases.jsonl')
+          rows = [json.loads(line) for line in src.read_text(encoding='utf-8').splitlines() if line.strip()]
+          assert rows and len({row['id'] for row in rows}) == len(rows), 'Empty dataset or duplicate case IDs'
+          expected_keys = {'business_id','business_name','id','category','turns','expected','evidence','evidence_facts','critical','fixture_version','source_url'}
+          for row in rows:
+              assert set(row) == expected_keys, 'Unexpected fixture schema'
+              assert '(fictional)' in row['business_name'], 'Non-fictional fixture'
+              assert row['source_url'] == 'https://chatbotpricing.com/lab/chatbot-test-pack/', 'Unexpected source'
+              assert isinstance(row['evidence_facts'], dict)
+              assert all(isinstance(k, str) and isinstance(v, str) for k,v in row['evidence_facts'].items())
+              # Fixed nested schema across businesses; preserve every key and value.
+              row['evidence_facts'] = [{'key': k, 'value': v} for k,v in sorted(row['evidence_facts'].items())]
+          out = pathlib.Path('hf-export')
+          (out / 'data').mkdir(parents=True, exist_ok=True)
+          (out / 'fixtures').mkdir(exist_ok=True)
+          (out / 'data' / 'cases.jsonl').write_text(''.join(json.dumps(row, ensure_ascii=False) + '\n' for row in rows), encoding='utf-8')
+          shutil.copyfile('data/corpus.json', out / 'fixtures' / 'corpus.json')
+          shutil.copyfile('DATA-LICENSE', out / 'DATA-LICENSE')
+          shutil.copyfile('huggingface/README.md', out / 'README.md')
+          print(f'Prepared {len(rows)} fictional test cases.')
+          PY
+      - name: Install official Hugging Face CLI
+        run: python -m pip install 'huggingface_hub>=1.19.0,<2'
+      - name: Upload using repository-scoped OIDC
+        env:
+          HF_OIDC_RESOURCE: datasets/DeepakShukla101/pip-chatbot-evaluation-cases
+          HF_DATASET: DeepakShukla101/pip-chatbot-evaluation-cases
+        run: |
+          hf upload "$HF_DATASET" ./hf-export . --repo-type dataset --commit-message "Sync evaluation fixtures from GitHub ${GITHUB_SHA::7}"
+      - name: Read back public dataset bytes
+        run: |
+          python - <<'PY'
+          import pathlib, urllib.request
+          url = 'https://huggingface.co/datasets/DeepakShukla101/pip-chatbot-evaluation-cases/resolve/main/data/cases.jsonl'
+          with urllib.request.urlopen(url, timeout=30) as response:
+              downloaded = response.read()
+          assert downloaded == pathlib.Path('hf-export/data/cases.jsonl').read_bytes(), 'Published file does not match local export'
+          print('Public dataset file verified byte-for-byte.')
+          PY
