@@ -27,7 +27,7 @@ The last example uses entirely illustrative USD assumptions. It returns 3,000 ce
 
 ## Remote MCP
 
-The code exposes four read-only tools over stateless Streamable HTTP: list_businesses, list_cases, get_case, estimate_monthly_cost. The service does not call LLMs, access private customer data or perform actions on other systems. Connect only to the published endpoint after the live status is confirmed in the release documentation. Never submit real customer transcripts or secrets; tools accept only fixture identifiers, filters or numerical assumptions.
+The code exposes four read-only tools over stateless Streamable HTTP: list_businesses, list_cases, get_case, estimate_monthly_cost. The service does not call LLMs, access private customer data or perform actions on other systems. Connect to `https://mcp.chatbotpricing.com/mcp` (Streamable HTTP, no authentication, stateless). [Connection documentation](https://mcp.chatbotpricing.com/). The endpoint was independently tested against MCP 2025-11-25, including the four tool calls and request validation. Never submit real customer transcripts or secrets; tools accept only fixture identifiers, filters or numerical assumptions.
 
 ## Attribution and reuse
 

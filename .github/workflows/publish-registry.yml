@@ -1,0 +1,54 @@
+name: Validate and publish MCP server
+on:
+  push:
+    branches: [main]
+    paths: [server.json]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: pip-eval-registry
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify local toolkit
+        run: node --test test.mjs
+      - name: Verify live MCP service
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const root='https://mcp.chatbotpricing.com';
+          const response=await fetch(root+'/healthz',{signal:AbortSignal.timeout(15000)});
+          assert.equal(response.status,200);
+          const health=await response.json();
+          assert.equal(health.cases,100);
+          assert.equal(health.tools,4);
+          const rpc=async(method,params={})=>{
+            const r=await fetch(root+'/mcp',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream','MCP-Protocol-Version':'2025-11-25'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),signal:AbortSignal.timeout(15000)});
+            assert.equal(r.status,200);
+            const j=await r.json();assert.ok(j.result);return j.result;
+          };
+          const init=await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'registry-check',version:'1'}});
+          assert.equal(init.protocolVersion,'2025-11-25');
+          const list=await rpc('tools/list');assert.equal(list.tools.length,4);
+          const test=await rpc('tools/call',{name:'get_case',arguments:{id:'catering-01'}});
+          assert.equal(test.structuredContent.case.expected,'20 guests.');
+          JS
+      - name: Install verified registry publisher
+        run: |
+          curl --fail --silent --show-error --location --retry 2 "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.16/mcp-publisher_linux_amd64.tar.gz" -o "$RUNNER_TEMP/mcp-publisher.tar.gz"
+          echo "6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05  $RUNNER_TEMP/mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+      - name: Authenticate with repository OIDC and publish
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish server.json
