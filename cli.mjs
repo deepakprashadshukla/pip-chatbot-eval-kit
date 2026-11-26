@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import fs from "node:fs";
 import {runTool,validateCorpus} from "./evalkit.mjs";
 const d=JSON.parse(fs.readFileSync(new URL("./data/corpus.json",import.meta.url),"utf8"));
