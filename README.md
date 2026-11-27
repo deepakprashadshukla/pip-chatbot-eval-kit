@@ -34,3 +34,7 @@ The code exposes four read-only tools over stateless Streamable HTTP: list_busin
 Original fictional examples created for PIP Intelligence; available to reuse for evaluation with attribution. No real customer information.
 
 Attribute the corpus to PIP Intelligence / ChatbotPricing.com and link to the original test pack. Newly written toolkit code is MIT-licensed (see CODE-LICENSE); the dataset retains its original evaluation-with-attribution terms, not a broadened software licence. No third-party logos, private website source or user data are included.
+
+## Website chatbot benchmark (v1.0)
+
+The companion [28-case website chatbot benchmark](https://chatbotpricing.com/lab/website-chatbot-benchmark/) covers grounding, freshness, lead qualification, human handoff, boundaries, action safety, multilingual support and operational quality. The versioned [JSON dataset](data/website-chatbot-benchmark-v1.json) contains original synthetic fixtures and explicit pass/fail criteria. Use the browser workbench or the downloaded fixtures to record results. These are proposed test cases, not observed vendor performance scores.
