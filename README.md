@@ -38,3 +38,7 @@ Attribute the corpus to PIP Intelligence / ChatbotPricing.com and link to the or
 ## Website chatbot benchmark (v1.0)
 
 The companion [28-case website chatbot benchmark](https://chatbotpricing.com/lab/website-chatbot-benchmark/) covers grounding, freshness, lead qualification, human handoff, boundaries, action safety, multilingual support and operational quality. The versioned [JSON dataset](data/website-chatbot-benchmark-v1.json) contains original synthetic fixtures and explicit pass/fail criteria. Use the browser workbench or the downloaded fixtures to record results. These are proposed test cases, not observed vendor performance scores.
+
+## The Awkward Customer — interactive AI crash test
+
+Try the free [AI chatbot crash test](https://chatbotpricing.com/tools/awkward-customer/) on a public business website or your own public business information. The beta generates six customer questions, checks the simulated assistant's answers against quoted evidence, produces an experimental answerability score, and offers a downloadable repair brief and anonymous share card. It is not a test of a deployed chatbot, certification, or measured vendor benchmark. The worker and scoring logic are in [`awkward-customer/`](awkward-customer/). No sign-up is needed within the beta usage allowance.
