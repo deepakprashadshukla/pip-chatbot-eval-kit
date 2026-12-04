@@ -39,4 +39,4 @@ export function main(){
   else throw new Error("Unknown command. Use --help.");
  }catch(e){console.error(e.message);process.exitCode=1;}
 }
-if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)main();
+if(process.argv[1]&&pathToFileURL(fs.realpathSync(process.argv[1])).href===import.meta.url)main();

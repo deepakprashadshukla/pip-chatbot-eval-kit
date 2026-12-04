@@ -24,3 +24,11 @@ jobs:
           node scorecard.mjs summarize /tmp/scorecard.json
           npm pack --dry-run --json > /tmp/package.json
           node --input-type=module -e 'import fs from "node:fs";const p=JSON.parse(fs.readFileSync("/tmp/package.json"))[0];for(const name of ["scorecard.mjs","data/website-chatbot-benchmark-v1.json","CODE-LICENSE","DATA-LICENSE"])if(!p.files.some(f=>f.path===name))throw Error("Missing "+name)'
+      - name: Test actual packed command installation
+        run: |
+          npm pack --pack-destination /tmp
+          npm install --prefix /tmp/pip-eval-install --ignore-scripts /tmp/deepakpshukla-pip-chatbot-eval-kit-1.1.0.tgz
+          /tmp/pip-eval-install/node_modules/.bin/pip-chatbot-eval validate
+          /tmp/pip-eval-install/node_modules/.bin/pip-chatbot-scorecard template > /tmp/packed-scorecard.json
+          /tmp/pip-eval-install/node_modules/.bin/pip-chatbot-scorecard summarize /tmp/packed-scorecard.json > /tmp/packed-summary.json
+          node --input-type=module -e 'import fs from "node:fs";const s=JSON.parse(fs.readFileSync("/tmp/packed-summary.json"));if(s.counts.unrun!==28)throw Error("Invalid scorecard")'
