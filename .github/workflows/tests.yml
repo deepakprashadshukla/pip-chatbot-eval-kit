@@ -1,0 +1,26 @@
+name: Evaluation kit tests
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        node-version: ['20', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm test
+      - name: Validate fixture and package content
+        run: |
+          node cli.mjs validate
+          node scorecard.mjs template > /tmp/scorecard.json
+          node scorecard.mjs summarize /tmp/scorecard.json
+          npm pack --dry-run --json > /tmp/package.json
+          node --input-type=module -e 'import fs from "node:fs";const p=JSON.parse(fs.readFileSync("/tmp/package.json"))[0];for(const name of ["scorecard.mjs","data/website-chatbot-benchmark-v1.json","CODE-LICENSE","DATA-LICENSE"])if(!p.files.some(f=>f.path===name))throw Error("Missing "+name)'

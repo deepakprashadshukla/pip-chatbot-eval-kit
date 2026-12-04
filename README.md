@@ -1,6 +1,45 @@
-# PIP chatbot evaluation kit
+# PIP Chatbot Evaluation Kit
 
-A small, reproducible developer toolkit from [ChatbotPricing.com](https://chatbotpricing.com/). The dataset is the public [chatbot test pack](https://chatbotpricing.com/lab/chatbot-test-pack/) (fixture version 2026-11-26-v1): 100 synthetic examples from five explicitly fictional businesses. It is not a live model benchmark, customer transcript collection, vendor rating, or proof of PIP performance.
+[![Tests](https://github.com/deepakprashadshukla/pip-chatbot-eval-kit/actions/workflows/tests.yml/badge.svg)](https://github.com/deepakprashadshukla/pip-chatbot-eval-kit/actions/workflows/tests.yml) [![Node.js 20+](https://img.shields.io/badge/Node.js-20%2B-339933)](package.json)
+
+**Test how a chatbot behaves, not just how good its demo looks.**
+
+A dependency-free developer toolkit with 100 fictional chatbot evaluation cases, an additional 28-case website benchmark and a local manual scorecard. Use the CLI or read-only MCP endpoint to inspect fixtures; run the chatbot yourself and grade the results against the stated rubric.
+
+[Quick start](#quick-start) · [Manual scorecard](#manual-scorecard-for-the-28-case-benchmark) · [MCP tools](#remote-mcp) · [Data and licences](#attribution-and-reuse) · [Issues](https://github.com/deepakprashadshukla/pip-chatbot-eval-kit/issues)
+
+| Asset | What it provides |
+| --- | --- |
+| [100-case corpus](data/corpus.json) | Five fictional businesses, six test categories, source facts and criticality |
+| [28-case benchmark](data/website-chatbot-benchmark-v1.json) | Proposed pass/fail criteria for website chatbots |
+| [Manual scorecard](scorecard.mjs) | Reproducible review records and dimension-by-dimension summaries |
+| [Remote MCP](https://mcp.chatbotpricing.com/) | Documented read-only fixture and illustrative cost tools |
+
+No real customer transcripts, LLM API key, automatic vendor ranking or claim of measured model performance. Code is MIT licensed; the fictional datasets retain their separate evaluation-with-attribution terms.
+
+## Quick start
+
+Node.js 20+. Work directly from the repository (no npm account or paid service required):
+
+```bash
+git clone https://github.com/deepakprashadshukla/pip-chatbot-eval-kit.git
+cd pip-chatbot-eval-kit
+npm test
+node cli.mjs validate
+node cli.mjs get_case '{"id":"catering-01"}'
+```
+
+The previous GitHub v1.0.0 release remains available. The npm package was previously staged, not verified public; the current main branch is version 1.1.0 source. Do not rely on an npm registry install until public availability is confirmed.
+
+## Manual scorecard for the 28-case benchmark
+
+```bash
+node scorecard.mjs template > my-review.json
+# Read the matching fixture, test your chatbot and edit statuses/notes locally.
+node scorecard.mjs summarize my-review.json
+```
+
+For each fictional case, use `pass`, `fail`, `inconclusive` or `unrun`. Record a non-empty evidence-based note for evaluated cases. The summary distinguishes coverage from pass rate among graded cases and reports results by dimension. Missing cases stay unrun; duplicates and unknown case IDs are rejected. The all-unrun template has no pass-rate score. This is a manual review workflow, not an automated evaluation, certification or vendor ranking. Keep results local and never include private transcripts or credentials.
 
 ## Run locally
 
@@ -42,3 +81,7 @@ The companion [28-case website chatbot benchmark](https://chatbotpricing.com/lab
 ## The Awkward Customer — interactive AI crash test
 
 Try the free [AI chatbot crash test](https://chatbotpricing.com/tools/awkward-customer/) on a public business website or your own public business information. The beta generates six customer questions, checks the simulated assistant's answers against quoted evidence, produces an experimental answerability score, and offers a downloadable repair brief and anonymous share card. It is not a test of a deployed chatbot, certification, or measured vendor benchmark. The worker and scoring logic are in [`awkward-customer/`](awkward-customer/). No sign-up is needed within the beta usage allowance.
+
+## Maintainer and contributions
+
+[Deepak Prashad Shukla](https://github.com/deepakprashadshukla) / Pearl Lemon Group. Report reproducible fixture or software problems through GitHub Issues. See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).

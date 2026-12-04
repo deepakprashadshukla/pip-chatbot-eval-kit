@@ -1,13 +1,14 @@
 {
   "name": "@deepakpshukla/pip-chatbot-eval-kit",
-  "version": "1.0.0",
-  "description": "Dependency-free CLI and read-only chatbot QA tools for 100 fictional test scenarios and illustrative usage-pack estimates.",
+  "version": "1.1.0",
+  "description": "Dependency-free chatbot QA CLI, 100 synthetic test cases, 28-case manual scorecard and read-only MCP tools.",
   "type": "module",
   "engines": {
     "node": ">=20"
   },
   "bin": {
-    "pip-chatbot-eval": "./cli.mjs"
+    "pip-chatbot-eval": "./cli.mjs",
+    "pip-chatbot-scorecard": "./scorecard.mjs"
   },
   "exports": "./evalkit.mjs",
   "files": [
@@ -19,7 +20,11 @@
     "data/cases.jsonl",
     "CODE-LICENSE",
     "DATA-LICENSE",
-    "README.md"
+    "README.md",
+    "scorecard.mjs",
+    "test_scorecard.mjs",
+    "data/website-chatbot-benchmark-v1.json",
+    "CHANGELOG.md"
   ],
   "homepage": "https://chatbotpricing.com/lab/chatbot-test-pack/",
   "repository": {
@@ -35,12 +40,17 @@
     "evaluation",
     "testing",
     "mcp",
-    "qa"
+    "qa",
+    "llm-evaluation",
+    "synthetic-data",
+    "benchmark",
+    "test-fixtures",
+    "ai-agents"
   ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "test": "node --test test.mjs"
+    "test": "node --test test.mjs test_scorecard.mjs"
   }
 }
