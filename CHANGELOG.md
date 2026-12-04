@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0 — main branch (not published to npm)
+## 1.1.0 — GitHub source release (not published to npm)
 
 - Manual 28-case scorecard template and summary with transparent completion and graded-case pass rate.
 - Include benchmark fixture and scorecard in the package, plus regression tests and Node 20/24 CI.

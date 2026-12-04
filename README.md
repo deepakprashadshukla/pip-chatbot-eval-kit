@@ -29,9 +29,9 @@ node cli.mjs validate
 node cli.mjs get_case '{"id":"catering-01"}'
 ```
 
-The previous [GitHub v1.0.0 release](https://github.com/deepakprashadshukla/pip-chatbot-eval-kit/releases/tag/v1.0.0) remains available. The npm package was previously staged, not verified public; the current main branch is version 1.1.0 source. Do not rely on an npm registry install until public availability is confirmed.
+The current [GitHub v1.1.0 source release](https://github.com/deepakprashadshukla/pip-chatbot-eval-kit/releases/tag/v1.1.0) passed Node.js 20 and 24 CI, including installed package commands. The npm package was previously staged, not verified public. Do not rely on an npm registry install until public availability is confirmed.
 
-You can also install the current GitHub source locally using `npm install -g git+https://github.com/deepakprashadshukla/pip-chatbot-eval-kit.git` and run `pip-chatbot-eval validate` or `pip-chatbot-scorecard template`. This installs from GitHub, not the npm registry.
+You can also install the current GitHub source locally using `npm install -g git+https://github.com/deepakprashadshukla/pip-chatbot-eval-kit.git#v1.1.0` and run `pip-chatbot-eval validate` or `pip-chatbot-scorecard template`. This installs from GitHub, not the npm registry.
 
 ## Manual scorecard for the 28-case benchmark
 
