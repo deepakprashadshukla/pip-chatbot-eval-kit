@@ -6,6 +6,8 @@
 
 A dependency-free developer toolkit with 100 fictional chatbot evaluation cases, an additional 28-case website benchmark and a local manual scorecard. Use the CLI or read-only MCP endpoint to inspect fixtures; run the chatbot yourself and grade the results against the stated rubric.
 
+**Prefer to try it in a browser?** Open the [28-case benchmark workbench](https://chatbotpricing.com/lab/website-chatbot-benchmark/) or [interactive crash test](https://chatbotpricing.com/tools/awkward-customer/). The workbench helps you record a manual review; the crash test simulates answers from public website evidence, not the behaviour of an installed chatbot.
+
 [Quick start](#quick-start) · [Manual scorecard](#manual-scorecard-for-the-28-case-benchmark) · [MCP tools](#remote-mcp) · [Data and licences](#attribution-and-reuse) · [Issues](https://github.com/deepakprashadshukla/pip-chatbot-eval-kit/issues)
 
 | Asset | What it provides |
